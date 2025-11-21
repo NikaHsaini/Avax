@@ -1,0 +1,29 @@
+{
+  "name": "qubitchain",
+  "version": "1.0.0",
+  "description": "QubitChain - Layer 1 Avalanche avec sécurité post-quantique",
+  "main": "index.js",
+  "scripts": {
+    "test": "hardhat test",
+    "compile": "hardhat compile",
+    "deploy": "hardhat run scripts/deploy.js --network localSubnetPQC"
+  },
+  "keywords": [
+    "avalanche",
+    "blockchain",
+    "post-quantum",
+    "qubitcoin",
+    "layer1"
+  ],
+  "author": "Manus AI",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "hardhat": "^2.19.0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.0",
+    "dotenv": "^17.2.3",
+    "ethers": "^6.9.0"
+  }
+}

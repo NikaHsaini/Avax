@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QubitChain - Monitoring Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .card-icon {
+            font-size: 2em;
+            margin-right: 15px;
+        }
+
+        .card-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .stat {
+            margin: 15px 0;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-connected {
+            background: #4caf50;
+        }
+
+        .status-disconnected {
+            background: #f44336;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .block-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .block-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .block-item:hover {
+            background: #e9ecef;
+        }
+
+        .block-number {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .block-detail {
+            font-size: 0.9em;
+            color: #666;
+            margin: 3px 0;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #c62828;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 20px;
+            opacity: 0.8;
+        }
+
+        .address-display {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            word-break: break-all;
+            background: #f5f5f5;
+            padding: 8px;
+            border-radius: 5px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 QubitChain</h1>
+            <p class="subtitle">Layer 1 Avalanche avec Sécurité Post-Quantique</p>
+        </header>
+
+        <div class="grid">
+            <!-- Statut du Réseau -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🌐</span>
+                    <h2 class="card-title">Statut du Réseau</h2>
+                </div>
+                <div id="network-status">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Chargement...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Token Qubitcoin -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🪙</span>
+                    <h2 class="card-title">Token Qubitcoin</h2>
+                </div>
+                <div id="token-info">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Chargement...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PQKeyStore -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🔑</span>
+                    <h2 class="card-title">Clés Post-Quantiques</h2>
+                </div>
+                <div id="pqkeystore-stats">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Chargement...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vérificateur de Solde -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">💰</span>
+                <h2 class="card-title">Vérificateur de Solde</h2>
+            </div>
+            <div class="input-group">
+                <label for="address-input">Adresse Ethereum/Avalanche:</label>
+                <input type="text" id="address-input" placeholder="0x...">
+            </div>
+            <button onclick="checkBalance()">Vérifier le Solde</button>
+            <div id="balance-result"></div>
+        </div>
+
+        <!-- Derniers Blocs -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">📦</span>
+                <h2 class="card-title">Derniers Blocs</h2>
+            </div>
+            <div id="latest-blocks">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Chargement...</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>QubitChain © 2024 - Propulsé par Avalanche & CRYSTALS</p>
+            <p>Développé avec ❤️ par Manus AI</p>
+        </footer>
+    </div>
+
+    <script>
+        // Fonction pour rafraîchir les données
+        async function fetchData(endpoint) {
+            try {
+                const response = await fetch(`/api/${endpoint}`);
+                return await response.json();
+            } catch (error) {
+                console.error(`Erreur lors de la récupération de ${endpoint}:`, error);
+                return { error: error.message };
+            }
+        }
+
+        // Charger le statut du réseau
+        async function loadNetworkStatus() {
+            const data = await fetchData('status');
+            const container = document.getElementById('network-status');
+            
+            if (data.error) {
+                container.innerHTML = `<div class="error">❌ ${data.error}</div>`;
+            } else {
+                const statusClass = data.connected ? 'status-connected' : 'status-disconnected';
+                const statusText = data.connected ? 'Connecté' : 'Déconnecté';
+                
+                container.innerHTML = `
+                    <div class="stat">
+                        <div class="stat-label">
+                            <span class="status-indicator ${statusClass}"></span>
+                            Statut
+                        </div>
+                        <div class="stat-value">${statusText}</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Bloc Actuel</div>
+                        <div class="stat-value">${data.blockNumber || 'N/A'}</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Chain ID</div>
+                        <div class="stat-value">${data.chainId || 'N/A'}</div>
+                    </div>
+                `;
+            }
+        }
+
+        // Charger les informations du token
+        async function loadTokenInfo() {
+            const data = await fetchData('token/info');
+            const container = document.getElementById('token-info');
+            
+            if (data.error) {
+                container.innerHTML = `<div class="error">❌ ${data.error}</div>`;
+            } else {
+                container.innerHTML = `
+                    <div class="stat">
+                        <div class="stat-label">Symbole</div>
+                        <div class="stat-value">${data.symbol}</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Supply Total</div>
+                        <div class="stat-value">${parseFloat(data.totalSupply).toLocaleString()} QBC</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Supply Maximum</div>
+                        <div class="stat-value">${parseFloat(data.maxSupply).toLocaleString()} QBC</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Adresse du Contrat</div>
+                        <div class="address-display">${data.contractAddress}</div>
+                    </div>
+                `;
+            }
+        }
+
+        // Charger les statistiques PQKeyStore
+        async function loadPQKeyStoreStats() {
+            const data = await fetchData('pqkeystore/stats');
+            const container = document.getElementById('pqkeystore-stats');
+            
+            if (data.error) {
+                container.innerHTML = `<div class="error">❌ ${data.error}</div>`;
+            } else {
+                container.innerHTML = `
+                    <div class="stat">
+                        <div class="stat-label">Clés Enregistrées</div>
+                        <div class="stat-value">${data.totalRecords}</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Adresse du Contrat</div>
+                        <div class="address-display">${data.contractAddress}</div>
+                    </div>
+                `;
+            }
+        }
+
+        // Charger les derniers blocs
+        async function loadLatestBlocks() {
+            const data = await fetchData('blocks/latest');
+            const container = document.getElementById('latest-blocks');
+            
+            if (data.error) {
+                container.innerHTML = `<div class="error">❌ ${data.error}</div>`;
+            } else if (data.blocks && data.blocks.length > 0) {
+                container.innerHTML = `
+                    <div class="block-list">
+                        ${data.blocks.map(block => `
+                            <div class="block-item">
+                                <div class="block-number">Bloc #${block.number}</div>
+                                <div class="block-detail">Hash: ${block.hash.substring(0, 20)}...</div>
+                                <div class="block-detail">Transactions: ${block.transactions}</div>
+                                <div class="block-detail">Gas Utilisé: ${block.gasUsed.toLocaleString()}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `<p>Aucun bloc disponible</p>`;
+            }
+        }
+
+        // Vérifier le solde
+        async function checkBalance() {
+            const address = document.getElementById('address-input').value.trim();
+            const resultContainer = document.getElementById('balance-result');
+            
+            if (!address) {
+                resultContainer.innerHTML = `<div class="error">Veuillez entrer une adresse</div>`;
+                return;
+            }
+            
+            resultContainer.innerHTML = `<div class="loading"><div class="spinner"></div></div>`;
+            
+            const data = await fetchData(`token/balance/${address}`);
+            
+            if (data.error) {
+                resultContainer.innerHTML = `<div class="error">❌ ${data.error}</div>`;
+            } else {
+                resultContainer.innerHTML = `
+                    <div style="margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                        <div class="stat">
+                            <div class="stat-label">Solde QBC</div>
+                            <div class="stat-value">${parseFloat(data.qbcBalance).toLocaleString()} QBC</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Solde AVAX</div>
+                            <div class="stat-value">${parseFloat(data.avaxBalance).toFixed(4)} AVAX</div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Charger toutes les données au démarrage
+        async function loadAll() {
+            await Promise.all([
+                loadNetworkStatus(),
+                loadTokenInfo(),
+                loadPQKeyStoreStats(),
+                loadLatestBlocks()
+            ]);
+        }
+
+        // Rafraîchir les données toutes les 10 secondes
+        loadAll();
+        setInterval(loadAll, 10000);
+    </script>
+</body>
+</html>
